@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แดชบอร์ดสรุปรายชื่อ งานติดตั้ง & รอนัดหมายเข้าสำรวจ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Prompt for crisp, modern Thai typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            line: {
+              DEFAULT: '#06C755',
+              dark: '#05A847',
+              light: '#E6F9EE'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for smooth aesthetic */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f1f5f9;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+          <i class="fa-solid fa-clipboard-list text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            แดชบอร์ดสรุปรายชื่อ งานติดตั้ง &amp; รอนัดหมายเข้าสำรวจ
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            เพิ่มลูกค้าใหม่ หรือลบรายชื่อที่ติดตั้งแล้ว ระบบจะรันเลขใหม่และสร้างข้อความส่ง LINE ให้อัตโนมัติ
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <button
+          id="btnReset"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-800 rounded-xl transition cursor-pointer"
+          title="คืนค่ารายชื่อเริ่มต้น 32 รายการ"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>คืนค่าเริ่มต้น (32)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- Summary Stats Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="สรุปจำนวนลูกค้า">
+      <!-- Total -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-slate-500">รวมทั้งหมด</p>
+          <p id="statTotal" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">รายชื่อรอนัดหมาย</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-users"></i>
+        </div>
+      </div>
+
+      <!-- Ubon -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-slate-500">อุบลราชธานี</p>
+          <p id="statUbon" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">อุบลฯ / อุบล</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-location-dot"></i>
+        </div>
+      </div>
+
+      <!-- Sisaket -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-slate-500">ศรีสะเกษ</p>
+          <p id="statSisaket" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">พื้นที่ใกล้เคียง</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-map-pin"></i>
+        </div>
+      </div>
+
+      <!-- Others -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-slate-500">จังหวัดอื่นๆ</p>
+          <p id="statOther" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">กทม., สระบุรี ฯลฯ</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-map"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Management Panel (7 cols) -->
+      <section class="lg:col-span-7 space-y-4">
+
+        <!-- Add New Customer Card -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+          <label for="newCustomerInput" class="block text-sm font-semibold text-slate-800 mb-2">
+            <i class="fa-solid fa-user-plus text-indigo-600 mr-1.5"></i>เพิ่มรายชื่อลูกค้าใหม่
+          </label>
+          <form id="addForm" class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="newCustomerInput"
+              type="text"
+              placeholder="กรอกชื่อลูกค้า และจังหวัด เช่น คุณ สมชาย ใจดี อุบลฯ"
+              class="flex-1 w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+              autocomplete="off"
+            />
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-medium rounded-xl shadow-sm shadow-indigo-200 transition whitespace-nowrap cursor-pointer"
+            >
+              <i class="fa-solid fa-plus"></i>
+              <span>+ เพิ่มรายชื่อ</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Customer List Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+          <!-- List Toolbar: Search & Duplicate Info -->
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="ค้นหาชื่อลูกค้า หรือจังหวัด..."
+                class="w-full pl-9 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200 flex items-center justify-center cursor-pointer"
+                title="ล้างคำค้นหา"
+              >
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
+            </div>
+
+            <div id="duplicateBanner" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium shrink-0">
+              <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+              <span id="duplicateCountText">พบชื่อซ้ำ 0 รายการ</span>
+            </div>
+          </div>
+
+          <!-- List Container -->
+          <div id="customerList" class="divide-y divide-slate-100 max-h-[560px] overflow-y-auto">
+            <!-- Populated by JavaScript -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="hidden p-10 text-center text-slate-400">
+            <i class="fa-regular fa-folder-open text-4xl mb-3 text-slate-300"></i>
+            <p class="text-sm font-medium text-slate-600">ไม่พบรายชื่อลูกค้า</p>
+            <p class="text-xs mt-1">ลองเปลี่ยนคำค้นหา หรือเพิ่มรายชื่อใหม่ด้านบน</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: LINE Message Live Preview Panel (5 cols) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+          <!-- Preview Header -->
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-line text-white flex items-center justify-center shadow-sm">
+                <i class="fa-brands fa-line text-lg"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">ตัวอย่างข้อความส่ง LINE</h2>
+                <p class="text-[11px] text-slate-500">อัปเดตอัตโนมัติตามรายชื่อด้านซ้าย</p>
+              </div>
+            </div>
+            <span id="previewBadgeCount" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+              32 รายชื่อ
+            </span>
+          </div>
+
+          <!-- Formatted Text Box -->
+          <div class="p-4 bg-slate-50/40">
+            <div class="relative">
+              <textarea
+                id="linePreviewText"
+                readonly
+                rows="18"
+                class="w-full p-4 text-[13px] sm:text-sm leading-relaxed text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-line/30 font-sans resize-y"
+                aria-label="ข้อความสำหรับส่งไลน์"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Action Footer -->
+          <div class="p-4 pt-0 bg-slate-50/40 space-y-2">
+            <button
+              id="btnCopyLine"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-line hover:bg-line-dark active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl shadow-md shadow-emerald-200/70 transition cursor-pointer"
+            >
+              <i class="fa-regular fa-copy text-lg"></i>
+              <span>คัดลอกข้อความส่งไลน์</span>
+            </button>
+            <p class="text-[11px] text-center text-slate-400">
+              กดปุ่มด้านบนแล้วนำไปวาง (Paste) ในแชท LINE ได้ทันที
+            </p>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+        <i class="fa-solid fa-rotate-left"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">คืนค่ารายชื่อเริ่มต้น?</h3>
+      <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+        ระบบจะแทนที่ข้อมูลปัจจุบันทั้งหมดด้วยรายชื่อเริ่มต้นจำนวน 32 รายการ ยืนยันหรือไม่ครับ?
+      </p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button
+          id="btnCancelReset"
+          type="button"
+          class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+        >
+          ยกเลิก
+        </button>
+        <button
+          id="btnConfirmReset"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          ยืนยันคืนค่า
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300"
+    role="status"
+    aria-live="polite"
+  >
+    <div id="toastInner" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-line"></i>
+      <span id="toastMessage">คัดลอกข้อความเรียบร้อยแล้ว</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * รายชื่อลูกค้าเริ่มต้น 32 รายการ ตามข้อมูลที่ผู้ใช้ระบุ
+     */
+    const DEFAULT_CUSTOMERS = [
+      "คุณ วาณี ปั้นปรีชา อุบลฯ",
+      "คุณ ธิดารัตน์ โอษฐธิเวช อุบลฯ",
+      "คุณ เดชา คำอ่อน อุบลฯ",
+      "คุณ เกศรินทร์ สิทธิปกรณ์ อุบลฯ",
+      "คุณ ธนบดินทร์ คันธประทีป ศรีสะเกษ",
+      "คุณ วีระพัด เหง้าโพธิ์ ศรีสะเกษ",
+      "คุณ สุภาวดี สมวงศ์ ศรีสะเกษ",
+      "คุณ กิตติพงษ์ โสดา กทม.",
+      "คุณ พลอยชมพู วัชรเจริญพงษ์ อุบลฯ",
+      "คุณ พนัชญา บุญแข็ง อุบลฯ",
+      "คุณ ไพบูลย์ อกอุ่น อุบลฯ",
+      "คุณ เทพพิทักษ์ เฉลียวธรรม อุบลฯ",
+      "คุณ ลนาภา แสงทอง นครสวรรค์",
+      "คุณ ศรายุทธ มาลาสาย อุบล",
+      "คุณ ธวัชชัย คูณทัน อุบลฯ",
+      "คุณ จุฬาลักษณ์ แก้วเขียว สระบุรี",
+      "คุณ อานนท์ หาญพิชิตวิทยา ราชบุรี",
+      "คุณ พิสมัย มีชัย อำนาจเจริญ",
+      "คุณ จุฬาลักษณ์ แก้วเขียว สระบุรี",
+      "คุณ สาย ไชยภักดิ์ ศรีสะเกษ",
+      "คุณ พิสรรค์ ศรีบุญเรือง ศรีสะเกษ",
+      "คุณ วุฒิชัย สอนถา อุบลฯ",
+      "คุณ กิตติพงศ์ ณรงค์แสง อุบลฯ",
+      "คุณ วีรพงษ์ ไพบูลย์ก่อเกียรติ อุบลฯ",
+      "คุณ กิตติวัฒน์ สายสิทธิ์ธนากุล อุบลฯ",
+      "คุณ ทุติยาภรณ์ วีระกุล อุบลฯ",
+      "คุณ จิตติมา บาริศรี อุบลฯ",
+      "คุณ ธนาพา เชียงแสน อุบลฯ",
+      "คุณ กุลธรา มหาดิลกรัตน์ อุบลฯ",
+      "คุณ ธัญญธร ปิยภิญโญภาพ อุบลฯ",
+      "คุณ ปฎิธาน บุรมย์ ศรีสะเกษ",
+      "คุณ โกมุท นาวิบูลวงศ์ อุบลฯ"
+    ];
+
+    const STORAGE_KEY = "installation_customer_list_v1";
+    const MESSAGE_HEADER = "อัพเดตรายชื่อ รอนัดหมายเข้าสำรวจ งานติดตั้ง ดังนี้";
+    const MESSAGE_FOOTER = "นอกจากรายชื่อนี้ เป็นลูกค้าที่ทีมช่าง นัดหมายแล้ว /ชะลอการติดตั้ง /เลื่อนนัดหมาย / แก้ไขที่อยู่ หากติดต่อทีมช่างไม่ได้ แจ้งกลับผมอีกครั้งครับ";
+
+    // Application State
+    let customers = [];
+    let searchQuery = "";
+    let toastTimer = null;
+
+    // DOM Elements
+    const addForm = document.getElementById("addForm");
+    const newCustomerInput = document.getElementById("newCustomerInput");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const customerListEl = document.getElementById("customerList");
+    const emptyStateEl = document.getElementById("emptyState");
+    const linePreviewText = document.getElementById("linePreviewText");
+    const previewBadgeCount = document.getElementById("previewBadgeCount");
+    const btnCopyLine = document.getElementById("btnCopyLine");
+    const btnReset = document.getElementById("btnReset");
+    const resetModal = document.getElementById("resetModal");
+    const btnCancelReset = document.getElementById("btnCancelReset");
+    const btnConfirmReset = document.getElementById("btnConfirmReset");
+
+    const statTotal = document.getElementById("statTotal");
+    const statUbon = document.getElementById("statUbon");
+    const statSisaket = document.getElementById("statSisaket");
+    const statOther = document.getElementById("statOther");
+    const duplicateBanner = document.getElementById("duplicateBanner");
+    const duplicateCountText = document.getElementById("duplicateCountText");
+
+    /**
+     * โหลดข้อมูลจาก localStorage (หากไม่มีจะใช้ข้อมูลเริ่มต้น 32 รายชื่อ)
+     */
+    function loadCustomers() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to read localStorage:", err);
+      }
+      return [...DEFAULT_CUSTOMERS];
+    }
+
+    /**
+     * บันทึกข้อมูลลง localStorage อัตโนมัติ
+     */
+    function saveCustomers() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+      } catch (err) {
+        console.error("Failed to save localStorage:", err);
+      }
+    }
+
+    /**
+     * ปรับข้อความเพื่อใช้ตรวจสอบชื่อซ้ำ (ตัดช่องว่างเกินออก)
+     */
+    function normalizeText(text) {
+      return text.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    /**
+     * นับจำนวนความถี่ของแต่ละชื่อเพื่อตรวจจับชื่อซ้ำ
+     */
+    function getDuplicateMap(list) {
+      const counts = {};
+      list.forEach((name) => {
+        const key = normalizeText(name);
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      return counts;
+    }
+
+    /**
+     * แสดงข้อความแจ้งเตือน Toast
+     */
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      const toastIcon = document.getElementById("toastIcon");
+      const toastMessage = document.getElementById("toastMessage");
+
+      toastMessage.textContent = message;
+      if (type === "success") {
+        toastIcon.className = "fa-solid fa-circle-check text-line";
+      } else if (type === "info") {
+        toastIcon.className = "fa-solid fa-circle-info text-sky-400";
+      } else if (type === "delete") {
+        toastIcon.className = "fa-solid fa-trash-can text-rose-400";
+      }
+
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2600);
+    }
+
+    /**
+     * คำนวณและอัปเดตการ์ดสรุปตัวเลขด้านบน
+     */
+    function updateStats(duplicateMap) {
+      const total = customers.length;
+      let ubon = 0;
+      let sisaket = 0;
+      let other = 0;
+
+      customers.forEach((name) => {
+        if (name.includes("อุบล")) {
+          ubon++;
+        } else if (name.includes("ศรีสะเกษ")) {
+          sisaket++;
+        } else {
+          other++;
+        }
+      });
+
+      statTotal.textContent = total;
+      statUbon.textContent = ubon;
+      statSisaket.textContent = sisaket;
+      statOther.textContent = other;
+      previewBadgeCount.textContent = `${total} รายชื่อ`;
+
+      // แสดงป้ายแจ้งเตือนหากพบชื่อซ้ำ
+      const duplicateEntries = Object.values(duplicateMap).filter((count) => count > 1).length;
+      if (duplicateEntries > 0) {
+        duplicateBanner.classList.remove("hidden");
+        duplicateCountText.textContent = `พบชื่อซ้ำ ${duplicateEntries} รายชื่อ`;
+      } else {
+        duplicateBanner.classList.add("hidden");
+      }
+    }
+
+    /**
+     * สร้างข้อความรูปแบบสำหรับส่ง LINE
+     */
+    function updateLinePreview() {
+      const lines = customers.map((name, index) => `${index + 1}) ${name}`);
+      const body = lines.length > 0 ? lines.join("\n") : "(ไม่มีรายชื่อรอนัดหมาย)";
+      linePreviewText.value = `${MESSAGE_HEADER}\n\n${body}\n\n${MESSAGE_FOOTER}`;
+    }
+
+    /**
+     * เรนเดอร์รายการลูกค้าทั้งหมด (รองรับการค้นหาและการตรวจจับชื่อซ้ำ)
+     */
+    function renderCustomerList(duplicateMap) {
+      customerListEl.innerHTML = "";
+      const query = normalizeText(searchQuery);
+
+      const items = customers
+        .map((name, index) => ({ name, index }))
+        .filter((item) => !query || normalizeText(item.name).includes(query));
+
+      if (items.length === 0) {
+        emptyStateEl.classList.remove("hidden");
+        return;
+      }
+      emptyStateEl.classList.add("hidden");
+
+      items.forEach(({ name, index }) => {
+        const isDuplicate = duplicateMap[normalizeText(name)] > 1;
+
+        const row = document.createElement("div");
+        row.className = `flex items-center justify-between gap-3 px-4 py-3 sm:py-3.5 transition ${
+          isDuplicate
+            ? "bg-amber-50/70 hover:bg-amber-50"
+            : "hover:bg-slate-50"
+        }`;
+
+        // Left side: Index badge + Customer name + Duplicate badge
+        const left = document.createElement("div");
+        left.className = "flex items-center gap-3 min-w-0 flex-1";
+
+        const numBadge = document.createElement("span");
+        numBadge.className = `w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center shrink-0 ${
+          isDuplicate
+            ? "bg-amber-200/80 text-amber-900"
+            : "bg-indigo-50 text-indigo-700"
+        }`;
+        numBadge.textContent = index + 1;
+
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "flex flex-wrap items-center gap-2 min-w-0";
+
+        const nameText = document.createElement("span");
+        nameText.className = "text-sm sm:text-[15px] font-medium text-slate-800 break-words";
+        nameText.textContent = name;
+        nameWrap.appendChild(nameText);
+
+        if (isDuplicate) {
+          const dupBadge = document.createElement("span");
+          dupBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-semibold shrink-0";
+          dupBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-[10px]"></i>ชื่อซ้ำ`;
+          nameWrap.appendChild(dupBadge);
+        }
+
+        left.appendChild(numBadge);
+        left.appendChild(nameWrap);
+
+        // Right side: Red Delete Button
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200/80 hover:border-rose-600 text-xs font-medium transition shrink-0 cursor-pointer";
+        delBtn.innerHTML = `<i class="fa-solid fa-trash-can"></i><span class="hidden sm:inline">ติดตั้งแล้ว / ลบออก</span><span class="sm:hidden">ลบออก</span>`;
+        delBtn.title = "ลบรายชื่อลูกค้าที่ติดตั้งเสร็จแล้ว";
+        delBtn.addEventListener("click", () => deleteCustomer(index));
+
+        row.appendChild(left);
+        row.appendChild(delBtn);
+        customerListEl.appendChild(row);
+      });
+    }
+
+    /**
+     * อัปเดตหน้าจอทั้งหมด
+     */
+    function renderAll() {
+      const duplicateMap = getDuplicateMap(customers);
+      updateStats(duplicateMap);
+      renderCustomerList(duplicateMap);
+      updateLinePreview();
+    }
+
+    /**
+     * เพิ่มรายชื่อลูกค้าใหม่
+     */
+    function addCustomer(rawName) {
+      const name = rawName.trim().replace(/\s+/g, " ");
+      if (!name) {
+        newCustomerInput.focus();
+        return;
+      }
+      customers.push(name);
+      saveCustomers();
+      newCustomerInput.value = "";
+      renderAll();
+      showToast(`เพิ่ม "${name}" เรียบร้อยแล้ว`, "success");
+
+      // เลื่อนลงไปล่างสุดของรายการเพื่อให้เห็นชื่อที่เพิ่งเพิ่ม
+      setTimeout(() => {
+        customerListEl.scrollTo({ top: customerListEl.scrollHeight, behavior: "smooth" });
+      }, 50);
+    }
+
+    /**
+     * ลบรายชื่อลูกค้าที่ติดตั้งเสร็จแล้ว
+     */
+    function deleteCustomer(index) {
+      const removed = customers.splice(index, 1)[0];
+      saveCustomers();
+      renderAll();
+      showToast(`ลบ "${removed}" แล้ว`, "delete");
+    }
+
+    /**
+     * คัดลอกข้อความส่ง LINE โดยใช้ document.execCommand('copy') เพื่อความเสถียรในทุกเบราว์เซอร์และ iFrame
+     */
+    function copyLineMessage() {
+      linePreviewText.select();
+      linePreviewText.setSelectionRange(0, 99999);
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (err) {
+        console.error("Copy failed:", err);
+      }
+      window.getSelection().removeAllRanges();
+
+      if (copied) {
+        showToast("คัดลอกข้อความส่ง LINE เรียบร้อยแล้ว!", "success");
+      } else {
+        showToast("ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง", "info");
+      }
+    }
+
+    // Event Listeners
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addCustomer(newCustomerInput.value);
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle("hidden", !searchQuery);
+      renderCustomerList(getDuplicateMap(customers));
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      searchInput.focus();
+      renderCustomerList(getDuplicateMap(customers));
+    });
+
+    btnCopyLine.addEventListener("click", copyLineMessage);
+
+    // Reset modal events
+    btnReset.addEventListener("click", () => {
+      resetModal.classList.remove("hidden");
+    });
+
+    btnCancelReset.addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+    });
+
+    resetModal.addEventListener("click", (e) => {
+      if (e.target === resetModal) {
+        resetModal.classList.add("hidden");
+      }
+    });
+
+    btnConfirmReset.addEventListener("click", () => {
+      customers = [...DEFAULT_CUSTOMERS];
+      saveCustomers();
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderAll();
+      resetModal.classList.add("hidden");
+      showToast("คืนค่ารายชื่อเริ่มต้น 32 รายการแล้ว", "info");
+    });
+
+    // Initialize Application
+    customers = loadCustomers();
+    renderAll();
+  </script>
+</body>
+</html>
